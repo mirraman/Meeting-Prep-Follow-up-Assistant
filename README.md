@@ -1,6 +1,6 @@
 ## Purpose
 
-** Demonstrate how Pulse could automatically prepare users for meetings and help them perform follow-up actions — reducing context switching and manual effort. **
+Demonstrate how Pulse could automatically prepare users for meetings and help them perform follow-up actions — reducing context switching and manual effort. 
 
 ## Core Features
 
@@ -16,7 +16,7 @@
 
 ## Data Sources
 
-** For this MVP: **
+ For this MVP: 
 
 - mock meetings
 
@@ -59,7 +59,7 @@ Output:
 - MeetingPage → detailed view
 
 ## Clean System Diagram
-[User]  
+```[User]  
    |
    v
 [Next.js Frontend]
@@ -75,4 +75,4 @@ Output:
                               [Tasks + Email Draft]
    |
    v
-[UI displays results]
+[UI displays results]```
