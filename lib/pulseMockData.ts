@@ -38,6 +38,7 @@ export const mockMeetings: Meeting[] = [
 export const mockEmails: Email[] = [
 	{
 		id: '1',
+		meetingId: '1',
 		subject: 'Q4 Planning Session',
 		from: 'Alice Johnson',
 		to: ['Bob Smith', 'Carol Williams'],
@@ -46,6 +47,7 @@ export const mockEmails: Email[] = [
 	},
 	{
 		id: '2',
+		meetingId: '2',
 		subject: 'Q3 Planning Session',
 		from: 'Emily Davis',
 		to: ['John Doe', 'Jane Smith'],
@@ -54,6 +56,7 @@ export const mockEmails: Email[] = [
 	},
 	{
 		id: '3',
+		meetingId: '3',
 		subject: 'Q2 Planning Session',
 		from: 'Alice Johnson',
 		to: ['John Doe', 'Jane Smith'],
@@ -62,9 +65,10 @@ export const mockEmails: Email[] = [
 	},
 	{
 		id: '4',
+		meetingId: '4',
 		subject: 'Q1 Planning Session',
 		from: 'Bob Smith',
-		to: [ 'John Doe'],
+		to: ['John Doe'],
 		body: 'Hey John, just wanted to confirm the details for the Q1 planning session. We will be meeting in Conference Room B at 14:00 on December 20th. Please bring your notes and any other relevant information. Thanks!',
 		date: '2025-12-20T14:00:00Z'
 	},
@@ -75,5 +79,5 @@ export function getMeetingById(id: string): Meeting | undefined {
 }
 
 export function getEmailsForMeeting(meetingId: string): Email[] {
-	return mockEmails.filter(email => email.to.includes(meetingId))
+	return mockEmails.filter(email => email.meetingId === meetingId)
 }

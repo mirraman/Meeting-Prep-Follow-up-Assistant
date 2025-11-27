@@ -9,14 +9,13 @@ export async function callLLM(prompt: string): Promise<string> {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
-			'Authorization': `Bearer ${apiKey}`,
 		},
 		body: JSON.stringify({
-      model: 'gemini-2.5-flash',
-      messages: [
-        { role: 'user', content: prompt }
-      ],
-      temperature: 0.7
+			contents: [{
+				parts: [{
+					text: prompt
+				}]
+			}]
 		}),
 	});
 
@@ -25,5 +24,15 @@ export async function callLLM(prompt: string): Promise<string> {
 	}
 
 	const data = await response.json();
-	return data.choices[0].message.content;
+	
+	if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+		throw new Error('Invalid response structure from Gemini API');
+	}
+
+	const text = data.candidates[0].content.parts?.[0]?.text;
+	if (!text) {
+		throw new Error('No text content in Gemini API response');
+	}
+
+	return text;
 }

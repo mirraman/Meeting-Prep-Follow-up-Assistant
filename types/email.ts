@@ -5,6 +5,7 @@ export interface Email {
 	to: string[];
 	body: string;
 	date: string;
+	meetingId: string;
 }
 
 export interface FollowUpResponse {

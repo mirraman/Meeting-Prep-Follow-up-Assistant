@@ -9,6 +9,7 @@ import { FollowUpResponse } from '@/types/index';
 import MeetingCard from '@/components/MeetingCard';
 import SummaryCard from '@/components/SummaryCard';
 import ActionButton from '@/components/ActionButton';
+import Link from 'next/link';
 
 export default function MeetingPage() {
 	const params = useParams();
@@ -19,6 +20,8 @@ export default function MeetingPage() {
 	const [followUp, setFollowUp] = useState<FollowUpResponse | null>(null);
 	const [loadingSummary, setLoadingSummary] = useState(false);
 	const [loadingFollowUp, setLoadingFollowUp] = useState(false);
+	const [errorSummary, setErrorSummary] = useState<string | null>(null);
+	const [errorFollowUp, setErrorFollowUp] = useState<string | null>(null);
 
 	useEffect(() => {
 		const foundMeeting = getMeetingById(meetingId);
@@ -27,16 +30,38 @@ export default function MeetingPage() {
 
 	const handleGenerateSummary = async () => {
     setLoadingSummary(true);
+    setErrorSummary(null);
     try {
       const response = await fetch('/api/summary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ meetingId })
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        console.error('API Error:', error);
+        setErrorSummary(error.error || 'Failed to generate summary. Please try again.');
+        return;
+      }
+      
       const data = await response.json();
-      setSummary(data);
+      
+      // Validate response structure
+      if (!data.context || !Array.isArray(data.agenda) || !Array.isArray(data.keyPoints) || !Array.isArray(data.decisions)) {
+        console.error('Invalid summary format:', data);
+        setErrorSummary('Received invalid data format. Please try again.');
+        return;
+      }
+      
+      setSummary(data as Summary);
     } catch (error) {
       console.error('Error:', error);
+      setErrorSummary(
+        error instanceof Error 
+          ? error.message 
+          : 'An unexpected error occurred'
+      );
     } finally {
       setLoadingSummary(false);
     }
@@ -44,24 +69,59 @@ export default function MeetingPage() {
 
 	const handleGenerateFollowUp = async () => {
     setLoadingFollowUp(true);
+    setErrorFollowUp(null);
     try {
       const response = await fetch('/api/followup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ meetingId })
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        console.error('API Error:', error);
+        setErrorFollowUp(error.error || 'Failed to generate follow-up. Please try again.');
+        return;
+      }
+      
       const data = await response.json();
-      setFollowUp(data);
+      
+      // Validate response structure
+      if (!Array.isArray(data.tasks) || typeof data.followupEmail !== 'string') {
+        console.error('Invalid follow-up format:', data);
+        setErrorFollowUp('Received invalid data format. Please try again.');
+        return;
+      }
+      
+      setFollowUp(data as FollowUpResponse);
     } catch (error) {
       console.error('Error:', error);
+      setErrorFollowUp(
+        error instanceof Error 
+          ? error.message 
+          : 'An unexpected error occurred'
+      );
     } finally {
       setLoadingFollowUp(false);
     }
   };
 
-	if (!meeting) {
-		return <div>Meeting not found</div>;
-	}
+
+  if (!meeting) {
+    return (
+      <main className="container mx-auto p-8">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Meeting Not Found</h1>
+          <p className="text-gray-600 mb-4">
+            The meeting you're looking for doesn't exist.
+          </p>
+          <Link href="/" className="text-blue-600 hover:underline">
+            Back to Meetings
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
 	return (
 		<main className="container mx-auto p-8">
@@ -86,22 +146,40 @@ export default function MeetingPage() {
           </ActionButton>
         </div>
 
+        {errorSummary && (
+          <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded">
+            {errorSummary}
+          </div>
+        )}
+
+        {errorFollowUp && (
+          <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded">
+            {errorFollowUp}
+          </div>
+        )}
+
         {summary && <SummaryCard summary={summary} />}
         
         {followUp && (
           <div className="border rounded-lg p-4">
             <h3 className="text-xl font-semibold mb-4">Tasks</h3>
-            <ul className="list-disc list-inside mb-4">
-              {followUp.tasks.map((task, i) => (
-                <li key={i}>{task}</li>
-              ))}
-            </ul>
+            {followUp.tasks && followUp.tasks.length > 0 ? (
+              <ul className="list-disc list-inside mb-4 text-gray-700">
+                {followUp.tasks.map((task, i) => (
+                  <li key={i}>{task}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-gray-500 italic mb-4">No tasks identified</p>
+            )}
             
             <h3 className="text-xl font-semibold mb-4">Follow-Up Email</h3>
-            <pre className="whitespace-pre-wrap">{followUp.followupEmail}</pre>
+            <pre className="whitespace-pre-wrap bg-gray-50 p-4 rounded text-gray-700">
+              {followUp.followupEmail || 'No follow-up email generated.'}
+            </pre>
           </div>
         )}
-      </div>		</main>
-	)
-	
+      </div>		
+    </main>
+	);
 }

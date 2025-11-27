@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getMeetingById, getEmailsForMeeting } from '@/lib/pulseMockData';
 import { callLLM } from '@/lib/llm';
+import { extractJSON } from '@/lib/utils';
 import { FollowUpResponse } from '@/types/index';
 
 export async function POST(request: NextRequest) {
 	try {
 		const { meetingId } = await request.json();
+
+		if (!meetingId || typeof meetingId !== "string") {
+			return NextResponse.json({ error: "meetingId is required" }, { status: 400 });
+		}
 
 		const meeting = getMeetingById(meetingId)
 		if (!meeting) {
@@ -32,7 +37,7 @@ Please format your response as JSON with the following structure, including both
 
 	const llResponse = await callLLM(prompt)
 
-	const followUp = JSON.parse(llResponse) as FollowUpResponse;
+	const followUp = extractJSON<FollowUpResponse>(llResponse);
 
 	return NextResponse.json(followUp)
 	} catch (error) {

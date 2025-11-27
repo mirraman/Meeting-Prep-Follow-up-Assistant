@@ -1,32 +1,19 @@
-import { Meeting } from '@/types/index';
-import ActionButton from './ActionButton';
+import { Meeting } from "@/types/index";
+import { formatDate } from "@/lib/utils";
 
 interface MeetingCardProps {
-	meeting: Meeting;
-	onGenerateSummary?: () => void;
-	onGenerateFollowUp?: () => void;
-	loadingSummary?: boolean;
-	loadingFollowUp?: boolean;
+  meeting: Meeting;
 }
 
-export default function MeetingCard({ meeting, onGenerateSummary, onGenerateFollowUp, loadingSummary, loadingFollowUp }: MeetingCardProps) {
-	return (
-		<div className= "border rounded-lg p-4 shadow-sm">
-			<h3 className="text-xl font-semibold">{meeting.title}</h3>
-			<p className="text-gray-600">{new Date(meeting.date).toLocaleString()}</p>
-			<p>Participants: {meeting.participants.join(', ')}</p>
-			<ActionButton
-				onClick={onGenerateSummary ?? (() => {})}
-				loading={loadingSummary}
-			>
-				Generate Summary
-			</ActionButton>
-			<ActionButton
-				onClick={onGenerateFollowUp ?? (() => {})}
-				loading={loadingFollowUp}
-			>
-				Generate Follow-Up
-			</ActionButton>
-		</div>
-	)
+export default function MeetingCard({ meeting }: MeetingCardProps) {
+  return (
+    <div className="border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+      <h3 className="text-xl font-semibold">{meeting.title}</h3>
+      <p className="text-gray-600">{formatDate(meeting.date)}</p>
+      <p>Participants: {meeting.participants.join(", ")}</p>
+      {meeting.location && (
+        <p className="text-gray-600">Location: {meeting.location}</p>
+      )}
+    </div>
+  );
 }
